@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>バカラゲーム</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: #0a0e27;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+            overflow: hidden;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #1a1f3a 0%, #2d1b4e 100%);
+            border-radius: 10px;
+            padding: 1.5vh 2vw;
+            width: 90vw;
+            height: 90vh;
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        h1 {
+            text-align: center;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5vh;
+            font-size: clamp(1.2em, 3vh, 2em);
+        }
+
+        .top-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5vh;
+            gap: 1vw;
+        }
+
+        .chips-display {
+            font-size: clamp(1em, 2.5vh, 1.8em);
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .bet-amount-selector {
+            display: flex;
+            gap: 0.3vw;
+            flex-wrap: wrap;
+        }
+
+        .chip-btn {
+            width: clamp(32px, 3.5vw, 50px);
+            height: clamp(32px, 3.5vw, 50px);
+            border-radius: 50%;
+            border: 2px solid;
+            font-weight: bold;
+            font-size: clamp(0.55em, 1.3vh, 0.9em);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .chip-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .chip-btn.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 15px currentColor;
+        }
+
+        .chip-10 { background: #ff4444; border-color: #cc0000; color: white; }
+        .chip-50 { background: #4444ff; border-color: #0000cc; color: white; }
+        .chip-100 { background: #44ff44; border-color: #00cc00; color: white; }
+        .chip-500 { background: #000; border-color: #ffd700; color: #ffd700; }
+
+        .current-bet {
+            font-size: clamp(0.9em, 2vh, 1.3em);
+            color: #ffd700;
+            text-align: center;
+            margin-bottom: 0.5vh;
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1vw;
+            margin-bottom: 0.5vh;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .player-area, .banker-area {
+            background: rgba(26, 31, 58, 0.8);
+            border-radius: 10px;
+            padding: 1vh 1vw;
+            border: 2px solid;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .player-area {
+            border-color: #00d4ff;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .banker-area {
+            border-color: #ff3366;
+            box-shadow: 0 0 15px rgba(255, 51, 102, 0.3);
+        }
+
+        .area-title {
+            font-size: clamp(1em, 2.2vh, 1.5em);
+            font-weight: bold;
+            margin-bottom: 0.5vh;
+            text-align: center;
+        }
+
+        .player-area .area-title {
+            color: #00d4ff;
+        }
+
+        .banker-area .area-title {
+            color: #ff3366;
+        }
+
+        .cards {
+            display: flex;
+            justify-content: center;
+            gap: 0.5vw;
+            align-items: center;
+            flex-wrap: wrap;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .card {
+            width: clamp(45px, 5vw, 70px);
+            height: clamp(63px, 7vw, 98px);
+            background: white;
+            border: 2px solid #333;
+            border-radius: 6px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(1.2em, 2.5vh, 2em);
+            font-weight: bold;
+            box-shadow: 0 3px 6px rgba(0, 0, 0, 0.5);
+        }
+
+        .score {
+            font-size: clamp(1em, 2.5vh, 1.8em);
+            font-weight: bold;
+            text-align: center;
+            margin-top: 0.5vh;
+            padding: 0.5vh 1vw;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 8px;
+            color: #ffd700;
+        }
+
+        .bet-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 1vw;
+            margin-bottom: 0.5vh;
+            flex-wrap: wrap;
+        }
+
+        .bet-btn {
+            padding: 1vh 2vw;
+            font-size: clamp(0.9em, 2vh, 1.3em);
+            font-weight: bold;
+            border: 2px solid;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .bet-btn:hover {
+            transform: translateY(-3px);
+        }
+
+        .bet-btn.player {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: white;
+            border-color: #00d4ff;
+        }
+
+        .bet-btn.banker {
+            background: linear-gradient(135deg, #ff3366, #cc0033);
+            color: white;
+            border-color: #ff3366;
+        }
+
+        .bet-btn.tie {
+            background: linear-gradient(135deg, #44ff44, #00cc00);
+            color: white;
+            border-color: #44ff44;
+        }
+
+        .bet-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .action-btn {
+            padding: 1vh 3vw;
+            font-size: clamp(0.9em, 2vh, 1.3em);
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            border: 2px solid #ffd700;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #000;
+            transition: all 0.3s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.5);
+        }
+
+        .result {
+            text-align: center;
+            font-size: clamp(1em, 2.5vh, 1.8em);
+            font-weight: bold;
+            margin: 0.5vh 0;
+            padding: 1vh 1vw;
+            border-radius: 10px;
+            min-height: clamp(35px, 5vh, 60px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .result.win {
+            background: linear-gradient(135deg, #44ff44, #00cc00);
+            color: white;
+            box-shadow: 0 0 30px rgba(68, 255, 68, 0.6);
+        }
+
+        .result.lose {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            color: white;
+            box-shadow: 0 0 30px rgba(255, 68, 68, 0.6);
+        }
+
+        .result.tie {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            color: #000;
+            box-shadow: 0 0 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .bottom-section {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 1vw;
+            margin-top: 0.5vh;
+            align-items: center;
+        }
+
+        .stats {
+            display: flex;
+            gap: 0.8vw;
+        }
+
+        .stat-box {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 0.5vh 1vw;
+            border-radius: 8px;
+            text-align: center;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .stat-label {
+            font-size: clamp(0.65em, 1.5vh, 0.9em);
+            color: #aaa;
+            margin-bottom: 0.2vh;
+        }
+
+        .stat-value {
+            font-size: clamp(1em, 2vh, 1.5em);
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .history {
+            background: rgba(26, 31, 58, 0.8);
+            padding: 0.8vh 1vw;
+            border-radius: 8px;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .history-title {
+            font-size: clamp(0.75em, 1.5vh, 1em);
+            font-weight: bold;
+            margin-bottom: 0.3vh;
+            color: #ffd700;
+            text-align: center;
+        }
+
+        .history-items {
+            display: flex;
+            justify-content: center;
+            gap: 0.3vw;
+            flex-wrap: wrap;
+            font-size: clamp(1em, 2vh, 1.5em);
+        }
+
+        .game-over-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.98);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .game-over-content {
+            text-align: center;
+            color: white;
+        }
+
+        .game-over-title {
+            font-size: 5em;
+            color: #ff0000;
+            margin-bottom: 30px;
+            text-shadow: 0 0 40px #ff0000, 0 0 80px #ff0000;
+            animation: flicker 1.5s infinite;
+            font-weight: bold;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 40px #ff0000, 0 0 80px #ff0000; }
+            50% { opacity: 0.3; text-shadow: 0 0 20px #ff0000; }
+        }
+
+        .game-over-text {
+            font-size: 2.5em;
+            margin-bottom: 50px;
+            color: #fff;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+            line-height: 1.6;
+        }
+
+        .game-over-stats {
+            font-size: 1.5em;
+            color: #aaa;
+            margin-bottom: 40px;
+        }
+
+        .restart-btn {
+            padding: 25px 60px;
+            font-size: 1.8em;
+            background: linear-gradient(135deg, #ff0000, #cc0000);
+            border: 3px solid #ff0000;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: bold;
+            color: white;
+            transition: all 0.3s;
+            box-shadow: 0 0 30px rgba(255, 0, 0, 0.6);
+        }
+
+        .restart-btn:hover {
+            background: linear-gradient(135deg, #cc0000, #ff0000);
+            transform: scale(1.1);
+            box-shadow: 0 0 50px rgba(255, 0, 0, 0.9);
+        }
+    </style>
+</head>
+<body>
+    <div class="game-over-overlay" id="game-over">
+        <div class="game-over-content">
+            <div class="game-over-title">💀 GAME OVER 💀</div>
+            <div class="game-over-text">
+                あなたは破産しました...<br>
+                全財産を失いました 💸
+            </div>
+            <div class="game-over-stats" id="game-over-stats"></div>
+            <button class="restart-btn" onclick="restartGame()">🎰 もう一度挑戦する 🎰</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <h1>💎 VIP バカラ 💎</h1>
+
+        <div class="top-section">
+            <div class="chips-display">💰 <span id="chips">10000</span></div>
+            <div class="bet-amount-selector">
+                <button class="chip-btn chip-10 active" onclick="selectBetAmount(10)">10</button>
+                <button class="chip-btn chip-50" onclick="selectBetAmount(50)">50</button>
+                <button class="chip-btn chip-100" onclick="selectBetAmount(100)">100</button>
+                <button class="chip-btn chip-500" onclick="selectBetAmount(500)">500</button>
+                <button class="chip-btn chip-500" onclick="selectBetAmount(1000)">1K</button>
+                <button class="chip-btn chip-500" onclick="selectBetAmount(10000)">10K</button>
+                <button class="chip-btn chip-500" onclick="selectBetAmount('all')" style="font-size: clamp(0.45em, 1vh, 0.7em);">ALL</button>
+            </div>
+        </div>
+
+        <div class="current-bet" id="current-bet-display">ベット額: 10💰</div>
+
+        <div class="game-area">
+            <div class="player-area">
+                <div class="area-title">👤 プレイヤー</div>
+                <div class="cards" id="player-cards"></div>
+                <div class="score" id="player-score">-</div>
+            </div>
+
+            <div class="banker-area">
+                <div class="area-title">🏦 バンカー</div>
+                <div class="cards" id="banker-cards"></div>
+                <div class="score" id="banker-score">-</div>
+            </div>
+        </div>
+
+        <div class="result" id="result"></div>
+
+        <div class="bet-buttons">
+            <button class="bet-btn player" onclick="placeBet('player')">👤 プレイヤー 2倍</button>
+            <button class="bet-btn banker" onclick="placeBet('banker')">🏦 バンカー 1.95倍</button>
+            <button class="bet-btn tie" onclick="placeBet('tie')">🤝 タイ 8倍</button>
+        </div>
+        
+        <div style="text-align: center;">
+            <button class="action-btn" id="action-btn" onclick="nextRound()" style="display: none;">次のラウンド ▶</button>
+        </div>
+
+        <div class="bottom-section">
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-label">プレイヤー</div>
+                    <div class="stat-value" id="player-wins">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">バンカー</div>
+                    <div class="stat-value" id="banker-wins">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">引き分け</div>
+                    <div class="stat-value" id="ties">0</div>
+                </div>
+            </div>
+
+            <div class="history">
+                <div class="history-title">📊 履歴（最新20回）</div>
+                <div class="history-items" id="history"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let playerCards = [];
+        let bankerCards = [];
+        let currentBet = null;
+        let betAmount = 10;
+        let chips = 10000;
+        let stats = { player: 0, banker: 0, tie: 0 };
+        let history = [];
+        let winStreak = 0;
+        let totalGamesPlayed = 0;
+        let maxChips = 10000;
+
+        const suits = ['♠', '♥', '♦', '♣'];
+        const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+
+        function getCardValue(rank) {
+            if (rank === 'A') return 1;
+            if (['J', 'Q', 'K', '10'].includes(rank)) return 0;
+            return parseInt(rank);
+        }
+
+        function calculateScore(cards) {
+            let total = cards.reduce((sum, card) => sum + getCardValue(card.rank), 0);
+            return total % 10;
+        }
+
+        function drawCard() {
+            const suit = suits[Math.floor(Math.random() * suits.length)];
+            const rank = ranks[Math.floor(Math.random() * ranks.length)];
+            return { suit, rank };
+        }
+
+        function displayCards(cards, elementId) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            cards.forEach(card => {
+                const cardDiv = document.createElement('div');
+                cardDiv.className = 'card';
+                const color = (card.suit === '♥' || card.suit === '♦') ? 'red' : 'black';
+                cardDiv.style.color = color;
+                cardDiv.textContent = card.rank + card.suit;
+                container.appendChild(cardDiv);
+            });
+        }
+
+        function updateScore(score, elementId) {
+            document.getElementById(elementId).textContent = `合計: ${score}`;
+        }
+
+        function updateChips() {
+            document.getElementById('chips').textContent = chips;
+        }
+
+        function selectBetAmount(amount) {
+            if (amount === 'all') {
+                betAmount = chips;
+                if (betAmount <= 0) {
+                    alert('チップがありません！');
+                    return;
+                }
+            } else {
+                if (amount > chips) {
+                    alert('チップが足りません！');
+                    return;
+                }
+                betAmount = amount;
+            }
+            
+            document.querySelectorAll('.chip-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            if (amount === 'all') {
+                document.getElementById('current-bet-display').textContent = `現在のベット額: 🔥 ALL IN (${betAmount}💰) 🔥`;
+            } else {
+                document.getElementById('current-bet-display').textContent = `ベット額: ${betAmount}💰`;
+            }
+        }
+
+        function placeBet(bet) {
+            if (chips < betAmount) {
+                alert('チップが足りません！');
+                return;
+            }
+            
+            totalGamesPlayed++;
+            currentBet = bet;
+            chips -= betAmount;
+            updateChips();
+            
+            if (chips > maxChips) {
+                maxChips = chips;
+            }
+            
+            document.querySelectorAll('.bet-btn').forEach(btn => btn.disabled = true);
+            document.getElementById('current-bet-display').textContent = `ベット中: ${betAmount}💰`;
+            
+            startGame();
+        }
+
+        function startGame() {
+            playerCards = [drawCard(), drawCard()];
+            bankerCards = [drawCard(), drawCard()];
+
+            displayCards(playerCards, 'player-cards');
+            displayCards(bankerCards, 'banker-cards');
+
+            let playerScore = calculateScore(playerCards);
+            let bankerScore = calculateScore(bankerCards);
+
+            updateScore(playerScore, 'player-score');
+            updateScore(bankerScore, 'banker-score');
+
+            if (playerScore >= 8 || bankerScore >= 8) {
+                setTimeout(determineWinner, 500);
+                return;
+            }
+
+            setTimeout(() => {
+                if (playerScore <= 5) {
+                    playerCards.push(drawCard());
+                    displayCards(playerCards, 'player-cards');
+                    playerScore = calculateScore(playerCards);
+                    updateScore(playerScore, 'player-score');
+                }
+
+                if (bankerScore <= 5) {
+                    bankerCards.push(drawCard());
+                    displayCards(bankerCards, 'banker-cards');
+                    bankerScore = calculateScore(bankerCards);
+                    updateScore(bankerScore, 'banker-score');
+                }
+
+                setTimeout(determineWinner, 500);
+            }, 500);
+        }
+
+        function determineWinner() {
+            const playerScore = calculateScore(playerCards);
+            const bankerScore = calculateScore(bankerCards);
+
+            let winner;
+            let resultText;
+            let resultClass;
+            let payout = 0;
+
+            if (playerScore > bankerScore) {
+                winner = 'player';
+                resultText = '👤 プレイヤーの勝利！';
+            } else if (bankerScore > playerScore) {
+                winner = 'banker';
+                resultText = '🏦 バンカーの勝利！';
+            } else {
+                winner = 'tie';
+                resultText = '🤝 引き分け！';
+            }
+
+            stats[winner]++;
+            history.push(winner);
+
+            if (currentBet === winner) {
+                if (winner === 'player') {
+                    payout = betAmount * 2;
+                } else if (winner === 'banker') {
+                    payout = Math.floor(betAmount * 1.95);
+                } else if (winner === 'tie') {
+                    payout = betAmount * 8;
+                }
+                
+                chips += payout;
+                resultText += ` +${payout}💰`;
+                resultClass = 'win';
+                winStreak++;
+            } else if (winner === 'tie') {
+                chips += betAmount;
+                resultText += ` ベット額返却 ${betAmount}💰`;
+                resultClass = 'tie';
+                winStreak = 0;
+            } else {
+                resultText += ` -${betAmount}💰`;
+                resultClass = 'lose';
+                winStreak = 0;
+            }
+
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = resultText;
+            resultDiv.className = `result ${resultClass}`;
+
+            updateChips();
+            updateStats();
+            updateHistory();
+
+            document.getElementById('action-btn').style.display = 'block';
+            
+            if (chips <= 0) {
+                setTimeout(() => {
+                    showGameOver();
+                }, 1500);
+            }
+        }
+
+        function showGameOver() {
+            const statsText = `
+                プレイ回数: ${totalGamesPlayed}回<br>
+                最高チップ: ${maxChips}💰<br>
+                プレイヤー: ${stats.player}回 | バンカー: ${stats.banker}回 | タイ: ${stats.tie}回
+            `;
+            document.getElementById('game-over-stats').innerHTML = statsText;
+            document.getElementById('game-over').style.display = 'flex';
+        }
+
+        function restartGame() {
+            chips = 10000;
+            betAmount = 10;
+            maxChips = 10000;
+            totalGamesPlayed = 0;
+            updateChips();
+            stats = { player: 0, banker: 0, tie: 0 };
+            history = [];
+            winStreak = 0;
+            updateStats();
+            updateHistory();
+            document.getElementById('game-over').style.display = 'none';
+            
+            document.querySelectorAll('.chip-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.chip-btn[onclick="selectBetAmount(10)"]').classList.add('active');
+            
+            nextRound();
+        }
+
+        function updateStats() {
+            document.getElementById('player-wins').textContent = stats.player;
+            document.getElementById('banker-wins').textContent = stats.banker;
+            document.getElementById('ties').textContent = stats.tie;
+        }
+
+        function updateHistory() {
+            const historyDiv = document.getElementById('history');
+            historyDiv.innerHTML = '';
+            const icons = history.slice().reverse().slice(0, 20);
+            icons.forEach(result => {
+                const span = document.createElement('span');
+                if (result === 'player') span.textContent = '🔵';
+                else if (result === 'banker') span.textContent = '🔴';
+                else span.textContent = '⚪';
+                historyDiv.appendChild(span);
+            });
+        }
+
+        function nextRound() {
+            playerCards = [];
+            bankerCards = [];
+            currentBet = null;
+
+            document.getElementById('player-cards').innerHTML = '';
+            document.getElementById('banker-cards').innerHTML = '';
+            document.getElementById('player-score').textContent = '-';
+            document.getElementById('banker-score').textContent = '-';
+            document.getElementById('result').textContent = '';
+            document.getElementById('result').className = 'result';
+            document.getElementById('current-bet-display').textContent = `ベット額: ${betAmount}💰`;
+
+            document.querySelectorAll('.bet-btn').forEach(btn => btn.disabled = false);
+            document.getElementById('action-btn').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
